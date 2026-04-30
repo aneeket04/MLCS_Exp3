@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 
 import numpy as np
-import opendatasets as od
 import pandas as pd
 import seaborn as sns
 from imblearn.over_sampling import SMOTE
@@ -19,17 +18,26 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 
+def _download_creditcardfraud_via_kagglehub() -> Path:
+    """
+    Download Kaggle dataset `mlg-ulb/creditcardfraud` via kagglehub.
+    Returns a path to `creditcard.csv`.
+    """
+    import kagglehub  # type: ignore
+
+    dataset_dir = Path(kagglehub.dataset_download("mlg-ulb/creditcardfraud"))
+    csv_path = dataset_dir / "creditcard.csv"
+    if not csv_path.exists():
+        raise FileNotFoundError(f"Could not find {csv_path} after kagglehub download.")
+    return csv_path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="ATM/Card-present fraud detection baseline (Kaggle + SMOTE + RF).")
     ap.add_argument(
-        "--kaggle-url",
-        default="https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud",
-        help="Kaggle dataset URL.",
-    )
-    ap.add_argument(
         "--data-dir",
         default="data",
-        help="Where to download/store the Kaggle dataset folder.",
+        help="Folder to save plots and optional copies (dataset itself is cached by kagglehub).",
     )
     ap.add_argument(
         "--test-size",
@@ -48,14 +56,7 @@ def main() -> int:
     data_dir = Path(args.data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    # Download Kaggle dataset (requires Kaggle API credentials configured).
-    # opendatasets will create a folder `creditcardfraud/` containing `creditcard.csv`.
-    os.chdir(data_dir)
-    od.download(args.kaggle_url)
-
-    csv_path = Path("creditcardfraud") / "creditcard.csv"
-    if not csv_path.exists():
-        raise FileNotFoundError(f"Expected {csv_path} after download.")
+    csv_path = _download_creditcardfraud_via_kagglehub()
 
     df = pd.read_csv(csv_path)
     if "Class" not in df.columns:
@@ -104,6 +105,7 @@ def main() -> int:
     print(f"Area Under Precision-Recall Curve (AUPRC): {auprc:.4f}")
 
     if not args.no_plots:
+        os.chdir(data_dir)
         precision, recall, _ = precision_recall_curve(y_test, y_probs)
         plt.figure(figsize=(10, 5))
         plt.step(recall, precision, where="post", color="b", alpha=0.7)

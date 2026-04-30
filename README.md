@@ -144,7 +144,7 @@ If you don’t want to manually download the CSV, the script will try to auto-do
 
 ### Alternate (your exact code style: `opendatasets` + plots)
 
-Your requested version is implemented in `src/opendatasets_rf_smote.py` and downloads the Kaggle dataset using `opendatasets`, then trains RandomForest with SMOTE and saves plots.
+Your requested version is implemented in `src/opendatasets_rf_smote.py` and downloads the Kaggle dataset (Python 3.13 compatible) via `kagglehub`, then trains RandomForest with SMOTE and saves plots.
 
 ```bash
 python -m pip install -r requirements.txt
