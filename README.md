@@ -151,3 +151,11 @@ python -m pip install -r requirements.txt
 python src/opendatasets_rf_smote.py
 ```
 
+### XGBoost + feature engineering (Hour, sin/cos, high-value flag)
+
+Your XGBoost version is implemented in `src/xgboost_feature_engineering.py`:
+
+```bash
+python src/xgboost_feature_engineering.py
+```
+
