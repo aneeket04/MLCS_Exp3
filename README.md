@@ -115,4 +115,39 @@ Prepare a document with all Steps:
 4. Attach the `README.md` file on the GitHub Repository.
 5. Screenshot of GitHub Repository homepage (after push).
 
-\n\n---\n\nSubmission branch created for PR requirement.
+-----------------------------------------
+
+## Simple code (Kaggle dataset + SMOTE + RF/XGBoost)
+
+This repo includes a small training script at `src/train_fraud_model.py` that:
+- Loads the Kaggle **Credit Card Fraud Detection** dataset (expects a `Class` label column), or falls back to a synthetic imbalanced dataset if the CSV isn’t present.
+- Applies **SMOTE** on the training set.
+- Trains **RandomForest** and **XGBoost** (if installed).
+- Reports **Recall** and **PR-AUC**, and saves the best model to `artifacts/best_model.joblib`.
+
+### Run (Windows PowerShell)
+
+1. Put the Kaggle CSV at `data/creditcard.csv` (do not commit the dataset).
+2. Install deps:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+3. Train:
+
+```bash
+python src/train_fraud_model.py --data data/creditcard.csv
+```
+
+If you don’t want to manually download the CSV, the script will try to auto-download the Kaggle dataset `mlg-ulb/creditcardfraud` via `kagglehub` (Kaggle credentials may still be required).
+
+### Alternate (your exact code style: `opendatasets` + plots)
+
+Your requested version is implemented in `src/opendatasets_rf_smote.py` and downloads the Kaggle dataset using `opendatasets`, then trains RandomForest with SMOTE and saves plots.
+
+```bash
+python -m pip install -r requirements.txt
+python src/opendatasets_rf_smote.py
+```
+
